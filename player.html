@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odtwarzacz Google Drive</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 50%, #0a0a0f 100%);
+            min-height: 100vh;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            background: linear-gradient(135deg, #e50914, #ff6b6b);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 0.95rem;
+        }
+
+        .input-section {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 250px;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.3);
+            color: #fff;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #e50914;
+            box-shadow: 0 0 20px rgba(229, 9, 20, 0.2);
+        }
+
+        input[type="text"]::placeholder {
+            color: #666;
+        }
+
+        button {
+            padding: 15px 35px;
+            background: linear-gradient(135deg, #e50914, #ff6b6b);
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(229, 9, 20, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .video-container {
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            aspect-ratio: 16/9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .placeholder {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+        }
+
+        .placeholder-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .placeholder p {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .placeholder small {
+            color: #555;
+            font-size: 0.85rem;
+        }
+
+        .instructions {
+            margin-top: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .instructions h3 {
+            color: #e50914;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+            color: #999;
+            line-height: 1.8;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+        }
+
+        .instructions code {
+            background: rgba(229, 9, 20, 0.2);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #ff6b6b;
+            font-size: 0.85rem;
+        }
+
+        .error {
+            background: rgba(229, 9, 20, 0.2);
+            border: 1px solid #e50914;
+            color: #ff6b6b;
+            padding: 15px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .back-link {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            color: #888;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: color 0.3s;
+        }
+
+        .back-link:hover {
+            color: #fff;
+        }
+
+        @media (max-width: 600px) {
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .input-group {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            .back-link {
+                position: static;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <a href="index.html" class="back-link">
+        ← Powrót do strony głównej
+    </a>
+
+    <div class="container">
+        <header>
+            <h1>🎬 Odtwarzacz Google Drive</h1>
+            <p class="subtitle">Wklej link do filmu z Google Drive i oglądaj bez pobierania</p>
+        </header>
+
+        <div class="input-section">
+            <div class="input-group">
+                <input type="text" id="driveLink" placeholder="Wklej link do Google Drive tutaj...">
+                <button onclick="loadVideo()">▶ Odtwórz</button>
+            </div>
+        </div>
+
+        <div class="error" id="errorMsg"></div>
+
+        <div class="video-container" id="videoContainer">
+            <div class="placeholder">
+                <div class="placeholder-icon">📽️</div>
+                <p>Wklej link Google Drive powyżej</p>
+                <small>Film zostanie odtworzony tutaj</small>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h3>📋 Jak używać:</h3>
+            <ol>
+                <li>Otwórz Google Drive i znajdź swój film</li>
+                <li>Kliknij prawym przyciskiem → <strong>Udostępnij</strong></li>
+                <li>Zmień dostęp na <strong>"Każdy z linkiem"</strong></li>
+                <li>Skopiuj link i wklej go powyżej</li>
+                <li>Kliknij <strong>Odtwórz</strong></li>
+            </ol>
+            <p style="margin-top: 15px; color: #666; font-size: 0.85rem;">
+                <strong>Obsługiwane formaty linków:</strong><br>
+                <code>https://drive.google.com/file/d/ID_PLIKU/view</code><br>
+                <code>https://drive.google.com/open?id=ID_PLIKU</code>
+            </p>
+        </div>
+    </div>
+
+    <script>
+        function extractFileId(url) {
+            // Format: https://drive.google.com/file/d/FILE_ID/view
+            let match = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+
+            // Format: https://drive.google.com/open?id=FILE_ID
+            match = url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+
+            // Format: https://drive.google.com/uc?id=FILE_ID
+            match = url.match(/\/uc\?.*id=([a-zA-Z0-9_-]+)/);
+            if (match) return match[1];
+
+            // Maybe it's just the file ID
+            if (/^[a-zA-Z0-9_-]{20,}$/.test(url.trim())) {
+                return url.trim();
+            }
+
+            return null;
+        }
+
+        function showError(message) {
+            const errorEl = document.getElementById('errorMsg');
+            errorEl.textContent = message;
+            errorEl.style.display = 'block';
+            setTimeout(() => {
+                errorEl.style.display = 'none';
+            }, 5000);
+        }
+
+        function loadVideo() {
+            const input = document.getElementById('driveLink');
+            const container = document.getElementById('videoContainer');
+            const url = input.value.trim();
+
+            if (!url) {
+                showError('Proszę wkleić link do Google Drive');
+                return;
+            }
+
+            const fileId = extractFileId(url);
+
+            if (!fileId) {
+                showError('Nieprawidłowy format linku Google Drive. Sprawdź instrukcje poniżej.');
+                return;
+            }
+
+            // Create embed URL for Google Drive preview
+            const embedUrl = `https://drive.google.com/file/d/${fileId}/preview`;
+
+            container.innerHTML = `
+                <iframe 
+                    src="${embedUrl}" 
+                    allow="autoplay; encrypted-media" 
+                    allowfullscreen>
+                </iframe>
+            `;
+        }
+
+        // Allow pressing Enter to load video
+        document.getElementById('driveLink').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                loadVideo();
+            }
+        });
+
+        // Auto-focus input on page load
+        document.getElementById('driveLink').focus();
+    </script>
+</body>
+
+</html>
